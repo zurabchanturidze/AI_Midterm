@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Course Transfer Planner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      padding: 30px 20px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 2rem; color: #2b6cb0; margin-bottom: 6px; }
+    .program-label {
+      display: inline-block;
+      background: #2b6cb0;
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+    h2 { font-size: 1.2rem; margin-bottom: 12px; color: #4a5568; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+    }
+    th {
+      background: #2b6cb0;
+      color: white;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+    }
+    td { padding: 10px 16px; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #ebf8ff; }
+    .yes { color: #276749; font-weight: bold; }
+    .no { color: #c53030; font-weight: bold; }
+    .controls {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    label { font-weight: 600; color: #4a5568; }
+    select {
+      padding: 10px 14px;
+      border: 2px solid #bee3f8;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      cursor: pointer;
+      min-width: 220px;
+    }
+    button {
+      padding: 10px 28px;
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #2c5282; }
+    #equivalency-section { display: none; }
+    .na { color: #a0aec0; font-style: italic; }
+    .badge {
+      display: inline-block;
+      background: #c6f6d5;
+      color: #276749;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🎓 Course Transfer Planner</h1>
+  <div class="program-label">Current Program: Computer Science</div>
+
+  <h2>📋 My Courses</h2>
+  <table id="courses-table">
+    <thead>
+      <tr><th>Course</th><th>Passed</th></tr>
+    </thead>
+    <tbody id="courses-body"></tbody>
+  </table>
+
+  <div class="controls">
+    <label for="program-select">Transfer to:</label>
+    <select id="program-select">
+      <option value="">-- Select a program --</option>
+      <option value="Computer Engineering">Computer Engineering</option>
+      <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+      <option value="Civil Engineering">Civil Engineering</option>
+    </select>
+    <button onclick="doTransfer()">Transfer</button>
+  </div>
+
+  <div id="equivalency-section">
+    <h2>🔄 Equivalency Table — <span id="target-label"></span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Your Course (CS — Passed)</th>
+          <th>Equivalent in Target Program</th>
+        </tr>
+      </thead>
+      <tbody id="equiv-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const myCourses = [
+  { name: "Academic Techniques (ENG)", passed: true },
+  { name: "Basics of Physics II (ENG)", passed: true },
+  { name: "Calculus I (ENG)", passed: true },
+  { name: "English Language Course C1-1 (ENG)", passed: true },
+  { name: "English Language Course C1-2 (ENG)", passed: true },
+  { name: "Introduction to Modern Thought I (ENG)", passed: true },
+  { name: "Introduction to Modern Thought II (ENG)", passed: true },
+  { name: "Introduction to Programming (ENG)", passed: true },
+  { name: "Algorithms and Data Structures (ENG)", passed: true },
+  { name: "Basics of Physics I (including Lab) (ENG)", passed: true },
+  { name: "Calculus II (ENG)", passed: true },
+  { name: "Calculus III (ENG)", passed: true },
+  { name: "Computational Linguistics (ENG)", passed: true },
+  { name: "Computational and Statistical Methods (ENG)", passed: true },
+  { name: "Computer Organization (ENG)", passed: true },
+  { name: "Computer and Data Networks (ENG)", passed: true },
+  { name: "Computer and Society (ENG)", passed: false },
+  { name: "Cyberlaw and Ethics (ENG)", passed: true },
+  { name: "Databases and Information Systems (ENG)", passed: true },
+  { name: "Design Patterns (ENG)", passed: true },
+  { name: "DevOps Technologies (ENG)", passed: false },
+  { name: "Distributed and Parallel Computing (ENG)", passed: true },
+  { name: "Drones (ENG)", passed: true },
+  { name: "Elements of Computational Complexity (ENG)", passed: false },
+  { name: "Functional Programming (ENG)", passed: false },
+  { name: "IT Project Management (ENG)", passed: true },
+  { name: "Introduction to Artificial Intelligence (ENG)", passed: false },
+  { name: "Introduction to Cyber Security (ENG)", passed: true },
+  { name: "Introduction to Linear Algebra (ENG)", passed: true },
+  { name: "Introduction to Operating Systems (ENG)", passed: true },
+  { name: "Introduction to Machine Learning (ENG)", passed: true },
+  { name: "Mathematical Foundation of Computing (ENG)", passed: true },
+  { name: "Mobile Applications Development (ENG)", passed: true },
+  { name: "Nand2Tetris (ENG)", passed: false },
+  { name: "Object Oriented Programming (ENG)", passed: true },
+  { name: "Principles of Numerical Methods (ENG)", passed: true },
+  { name: "Programming Languages (ENG)", passed: true },
+  { name: "Web Programming (ENG)", passed: false },
+  // 5 additional passed courses from program
+  { name: "Software Engineering (ENG)", passed: true },
+  { name: "Computer Graphics (ENG)", passed: true },
+  { name: "Theory of Computation (ENG)", passed: true },
+  { name: "Human-Computer Interaction (ENG)", passed: true },
+  { name: "Cloud Computing (ENG)", passed: true },
+];
+
+// Equivalency maps per target program
+const equivalencies = {
+  "Computer Engineering": {
+    "Introduction to Programming (ENG)": "Introduction to Programming (ENG)",
+    "Algorithms and Data Structures (ENG)": "Algorithms and Data Structures (ENG)",
+    "Calculus I (ENG)": "Calculus I (ENG)",
+    "Calculus II (ENG)": "Calculus II (ENG)",
+    "Calculus III (ENG)": "Calculus III (ENG)",
+    "Basics of Physics I (including Lab) (ENG)": "Basics of Physics I (including Lab) (ENG)",
+    "Basics of Physics II (ENG)": "Basics of Physics II (ENG)",
+    "Computer Organization (ENG)": "Computer Organization (ENG)",
+    "Introduction to Linear Algebra (ENG)": "Linear Algebra (ENG)",
+    "Computer and Data Networks (ENG)": "Computer Networks (ENG)",
+    "Object Oriented Programming (ENG)": "Object Oriented Programming (ENG)",
+    "Introduction to Operating Systems (ENG)": "Operating Systems (ENG)",
+    "Databases and Information Systems (ENG)": "Databases (ENG)",
+    "Computational and Statistical Methods (ENG)": "Probability and Statistics (ENG)",
+    "Introduction to Cyber Security (ENG)": "Cyber Security Fundamentals (ENG)",
+    "IT Project Management (ENG)": "IT Project Management (ENG)",
+    "Principles of Numerical Methods (ENG)": "Numerical Methods (ENG)",
+    "Mathematical Foundation of Computing (ENG)": "Discrete Mathematics (ENG)",
+    "Distributed and Parallel Computing (ENG)": "Parallel Computing (ENG)",
+    "Introduction to Machine Learning (ENG)": "N/A",
+    "Design Patterns (ENG)": "N/A",
+    "Cyberlaw and Ethics (ENG)": "N/A",
+    "Programming Languages (ENG)": "N/A",
+    "Mobile Applications Development (ENG)": "N/A",
+    "Drones (ENG)": "Drones (ENG)",
+    "Computational Linguistics (ENG)": "N/A",
+    "Software Engineering (ENG)": "Software Engineering (ENG)",
+    "Computer Graphics (ENG)": "Computer Graphics (ENG)",
+    "Theory of Computation (ENG)": "N/A",
+    "Human-Computer Interaction (ENG)": "N/A",
+    "Cloud Computing (ENG)": "N/A",
+    "Academic Techniques (ENG)": "Academic Techniques (ENG)",
+    "English Language Course C1-1 (ENG)": "English Language Course C1-1 (ENG)",
+    "English Language Course C1-2 (ENG)": "English Language Course C1-2 (ENG)",
+    "Introduction to Modern Thought I (ENG)": "Introduction to Modern Thought I (ENG)",
+    "Introduction to Modern Thought II (ENG)": "Introduction to Modern Thought II (ENG)",
+  },
+  "Electrical and Electronics Engineering": {
+    "Calculus I (ENG)": "Calculus I (ENG)",
+    "Calculus II (ENG)": "Calculus II (ENG)",
+    "Calculus III (ENG)": "Calculus III (ENG)",
+    "Basics of Physics I (including Lab) (ENG)": "Basics of Physics I (ENG)",
+    "Basics of Physics II (ENG)": "Basics of Physics II (ENG)",
+    "Introduction to Linear Algebra (ENG)": "Linear Algebra (ENG)",
+    "Computer Organization (ENG)": "Digital Systems (ENG)",
+    "Computational and Statistical Methods (ENG)": "Probability and Statistics (ENG)",
+    "Introduction to Programming (ENG)": "Programming Fundamentals (ENG)",
+    "Principles of Numerical Methods (ENG)": "Numerical Methods (ENG)",
+    "Object Oriented Programming (ENG)": "N/A",
+    "Algorithms and Data Structures (ENG)": "N/A",
+    "Computer and Data Networks (ENG)": "Data Communications (ENG)",
+    "Introduction to Operating Systems (ENG)": "N/A",
+    "Databases and Information Systems (ENG)": "N/A",
+    "Mathematical Foundation of Computing (ENG)": "Discrete Mathematics (ENG)",
+    "Drones (ENG)": "Drones (ENG)",
+    "Introduction to Machine Learning (ENG)": "N/A",
+    "Distributed and Parallel Computing (ENG)": "N/A",
+    "IT Project Management (ENG)": "Engineering Project Management (ENG)",
+    "Introduction to Cyber Security (ENG)": "N/A",
+    "Design Patterns (ENG)": "N/A",
+    "Mobile Applications Development (ENG)": "N/A",
+    "Programming Languages (ENG)": "N/A",
+    "Computational Linguistics (ENG)": "N/A",
+    "Cyberlaw and Ethics (ENG)": "N/A",
+    "Software Engineering (ENG)": "N/A",
+    "Computer Graphics (ENG)": "N/A",
+    "Theory of Computation (ENG)": "N/A",
+    "Human-Computer Interaction (ENG)": "N/A",
+    "Cloud Computing (ENG)": "N/A",
+    "Academic Techniques (ENG)": "Academic Techniques (ENG)",
+    "English Language Course C1-1 (ENG)": "English Language Course C1-1 (ENG)",
+    "English Language Course C1-2 (ENG)": "English Language Course C1-2 (ENG)",
+    "Introduction to Modern Thought I (ENG)": "Introduction to Modern Thought I (ENG)",
+    "Introduction to Modern Thought II (ENG)": "Introduction to Modern Thought II (ENG)",
+  },
+  "Civil Engineering": {
+    "Calculus I (ENG)": "Calculus I (ENG)",
+    "Calculus II (ENG)": "Calculus II (ENG)",
+    "Calculus III (ENG)": "Calculus III (ENG)",
+    "Basics of Physics I (including Lab) (ENG)": "Basics of Physics I (ENG)",
+    "Basics of Physics II (ENG)": "Basics of Physics II (ENG)",
+    "Introduction to Linear Algebra (ENG)": "Linear Algebra (ENG)",
+    "Principles of Numerical Methods (ENG)": "Numerical Methods (ENG)",
+    "Computational and Statistical Methods (ENG)": "Statistics and Probability (ENG)",
+    "IT Project Management (ENG)": "Project Management (ENG)",
+    "Introduction to Programming (ENG)": "N/A",
+    "Algorithms and Data Structures (ENG)": "N/A",
+    "Object Oriented Programming (ENG)": "N/A",
+    "Computer Organization (ENG)": "N/A",
+    "Computer and Data Networks (ENG)": "N/A",
+    "Introduction to Operating Systems (ENG)": "N/A",
+    "Databases and Information Systems (ENG)": "N/A",
+    "Introduction to Cyber Security (ENG)": "N/A",
+    "Mathematical Foundation of Computing (ENG)": "N/A",
+    "Distributed and Parallel Computing (ENG)": "N/A",
+    "Introduction to Machine Learning (ENG)": "N/A",
+    "Design Patterns (ENG)": "N/A",
+    "Cyberlaw and Ethics (ENG)": "N/A",
+    "Mobile Applications Development (ENG)": "N/A",
+    "Programming Languages (ENG)": "N/A",
+    "Computational Linguistics (ENG)": "N/A",
+    "Drones (ENG)": "N/A",
+    "Software Engineering (ENG)": "N/A",
+    "Computer Graphics (ENG)": "N/A",
+    "Theory of Computation (ENG)": "N/A",
+    "Human-Computer Interaction (ENG)": "N/A",
+    "Cloud Computing (ENG)": "N/A",
+    "Academic Techniques (ENG)": "Academic Techniques (ENG)",
+    "English Language Course C1-1 (ENG)": "English Language Course C1-1 (ENG)",
+    "English Language Course C1-2 (ENG)": "English Language Course C1-2 (ENG)",
+    "Introduction to Modern Thought I (ENG)": "Introduction to Modern Thought I (ENG)",
+    "Introduction to Modern Thought II (ENG)": "Introduction to Modern Thought II (ENG)",
+  }
+};
+
+// Render courses table
+const tbody = document.getElementById('courses-body');
+myCourses.forEach(c => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${c.name}</td><td class="${c.passed ? 'yes' : 'no'}">${c.passed ? 'Yes' : 'No'}</td>`;
+  tbody.appendChild(tr);
+});
+
+function doTransfer() {
+  const program = document.getElementById('program-select').value;
+  if (!program) { alert('Please select a target program first!'); return; }
+
+  const map = equivalencies[program];
+  const equivBody = document.getElementById('equiv-body');
+  equivBody.innerHTML = '';
+
+  const passed = myCourses.filter(c => c.passed);
+  passed.forEach(c => {
+    const equiv = map[c.name] || 'N/A';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${c.name}</td><td class="${equiv === 'N/A' ? 'na' : ''}">${equiv}</td>`;
+    equivBody.appendChild(tr);
+  });
+
+  document.getElementById('target-label').textContent = program;
+  document.getElementById('equivalency-section').style.display = 'block';
+  document.getElementById('equivalency-section').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
